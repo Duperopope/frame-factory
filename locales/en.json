@@ -1,7 +1,7 @@
 {
   "app_title": "FRAME Factory",
   "app_version": "v0.1.6.0 LIVE",
-  "api_connected": "API Connected",
+  "api_connected": "API connected",
   "select_language": "Select language",
   "optimizer": "Optimizer",
   "desc_optimizer": "Optimize your builds for all game content.",
@@ -79,5 +79,9 @@
   "top_100_builds": "Top 100 Builds",
   "no_builds_yet": "No builds in leaderboard yet. Run optimizations to see results here.",
   "builder_coming_soon": "Custom builder interface coming soon...",
-  "click_start_optimization": "Click \"Start Optimization\" to begin finding the best builds"
+  "click_start_optimization": "Click \"Start Optimization\" to begin finding the best builds",
+  "api_loading": "Loading data",
+  "api_cached": "Cached data",
+  "api_unavailable": "API unavailable",
+  "data_unavailable": "Data unavailable. Please try again."
 }

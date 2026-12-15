@@ -53,6 +53,7 @@ class WarframeApp {
         // Initialiser le système de traduction
         if (window.translationManager) {
             await window.translationManager.initialize();
+            this.updateSelectOptions();
         }
 
         // Initialiser l'UI Manager
@@ -128,6 +129,7 @@ class WarframeApp {
                 window.translationManager.currentLanguage : 'en';
             
             this.allItems = await window.warframeAPI.fetchAllItems(language);
+            if (!this.allItems.length) throw new Error("Empty item catalogue");
             
             // Mettre à jour les compteurs de catégories
             this.updateCategoryCounts();
@@ -148,7 +150,8 @@ class WarframeApp {
             
         } catch (error) {
             console.error('Failed to load initial data:', error);
-            this.showError('Failed to load data from Warframe API');
+            this.showError(window.translationManager.t('data_unavailable', 'Data unavailable. Please try again.'));
+            return false;
         } finally {
             this.setLoading(false);
         }
@@ -158,11 +161,13 @@ class WarframeApp {
      * Gère le changement de langue
      */
     async handleLanguageChange(language) {
+        this.updateSelectOptions();
         this.setLoading(true);
         
         try {
             // Recharger les données dans la nouvelle langue
             this.allItems = await window.warframeAPI.fetchAllItems(language);
+            if (!this.allItems.length) throw new Error("Empty item catalogue");
             
             // Mettre à jour les compteurs
             this.updateCategoryCounts();
@@ -182,7 +187,7 @@ class WarframeApp {
             
         } catch (error) {
             console.error('Failed to handle language change:', error);
-            this.showError('Failed to load data in the selected language');
+            this.showError(window.translationManager.t('data_unavailable', 'Data unavailable. Please try again.'));
         } finally {
             this.setLoading(false);
         }
@@ -441,7 +446,8 @@ class WarframeApp {
         }
         
         // Recharger les données
-        await this.loadInitialData();
+        const loaded = await this.loadInitialData();
+        if (loaded === false) return;
         
         // Notification
         if (window.uiManager) {

@@ -79,5 +79,9 @@
   "top_100_builds": "Top 100 des builds",
   "no_builds_yet": "Aucun build dans le classement pour le moment. Lancez des optimisations pour voir les résultats ici.",
   "builder_coming_soon": "Interface de création de builds bientôt disponible...",
-  "click_start_optimization": "Cliquez sur \"Démarrer l'optimisation\" pour commencer à trouver les meilleurs builds"
+  "click_start_optimization": "Cliquez sur \"Démarrer l'optimisation\" pour commencer à trouver les meilleurs builds",
+  "api_loading": "Chargement des données",
+  "api_cached": "Données en cache",
+  "api_unavailable": "API indisponible",
+  "data_unavailable": "Données indisponibles. Veuillez réessayer."
 }

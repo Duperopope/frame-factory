@@ -28,9 +28,9 @@
                         <select id="languageSelect" aria-label="Language" class="bg-secondary border border-custom px-3 py-2 rounded-lg text-secondary" data-i18n-title="select_language">
                             <!-- Options will be populated by JavaScript -->
                         </select>
-                        <div id="apiStatus" class="flex items-center space-x-2">
+                        <div id="apiStatus" role="status" class="flex items-center space-x-2">
                             <div class="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
-                            <span class="text-sm" data-i18n="api_connected">API Connected</span>
+                            <span class="text-sm" data-api-state data-i18n="api_loading">Loading data</span>
                         </div>
                     </div>
                 </div>
@@ -295,7 +295,7 @@
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
                                     <span data-i18n="api_status">API Status</span>
-                                    <span class="text-green-500" data-i18n="connected">Connected</span>
+                                    <span data-api-state data-i18n="api_loading">Loading data</span>
                                 </div>
                                 <div class="flex items-center justify-between">
                                     <span data-i18n="last_update">Last Update</span>

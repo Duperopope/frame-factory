@@ -239,3 +239,10 @@
 
 *Document créé le 7 janvier 2025 - Version 1.0*
 *Dernière mise à jour : v0.1.2 Enhanced*
+
+
+## Sélecteurs et état des données — 15 décembre 2026
+
+Les choix du contenu et de la faction sont initialisés après les traductions, avant les chargements distants. Le changement de langue conserve les valeurs sélectionnées même si le service est indisponible. Les deux états API reflètent le chargement, la réponse validée, le cache ou la panne. La requête des objets expire après 15 secondes. Un rafraîchissement échoué ne signale plus un succès.
+
+Vérifications locales avec Playwright Chromium, requêtes de modification bloquées et API simulée pour deux cas déterministes, réponse valide et HTTP 503. Cinq options dans chaque liste à l'ouverture, passage en français, conservation des choix général/corpus, état API attendu et aucune erreur JavaScript non interceptée. Vérification syntaxique Node des deux fichiers JavaScript modifiés. Le moteur d'optimisation et la publication de résultats n'ont pas été modifiés ni validés par ces contrôles.

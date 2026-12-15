@@ -12,22 +12,36 @@ class WarframeAPI {
     /**
      * Récupère tous les items avec support de langue
      */
+    updateStatus(state) {
+        this.status = state;
+        for (const element of document.querySelectorAll('[data-api-state]')) {
+            element.dataset.i18n = 'api_' + state;
+            element.textContent = window.translationManager?.t('api_' + state, state) || state;
+        }
+        const dot = document.querySelector('#apiStatus > div');
+        if (dot) { dot.style.backgroundColor = state === 'connected' ? '#15803d' : '#b45309'; dot.classList.remove('animate-pulse'); }
+    }
+
     async fetchAllItems(language = 'en') {
         const cacheKey = `allItems-${language}`;
         const cached = this.cache.get(cacheKey);
         
         // Vérifier le cache
         if (cached && Date.now() - cached.timestamp < this.cacheTimeout) {
+            this.updateStatus("cached");
             return cached.data;
         }
 
+        this.updateStatus("loading");
         try {
-            const response = await fetch(`${this.baseURL}/items?language=${language}`);
+            const response = await fetch(`${this.baseURL}/items?language=${language}`, {signal: AbortSignal.timeout(15000)});
             if (!response.ok) {
                 throw new Error(`HTTP ${response.status}: ${response.statusText}`);
             }
             
             const items = await response.json();
+            if (!Array.isArray(items) || !items.length) throw new Error("Invalid item catalogue");
+            this.updateStatus("connected");
             
             // Mettre en cache
             this.cache.set(cacheKey, {
@@ -42,6 +56,7 @@ class WarframeAPI {
             // Fallback vers le cache expiré si disponible
             if (cached) {
                 console.warn('Using expired cache data');
+                this.updateStatus("cached");
                 return cached.data;
             }
             
@@ -51,6 +66,7 @@ class WarframeAPI {
                 return await this.fetchAllItems('en');
             }
             
+            this.updateStatus("unavailable");
             return [];
         }
     }
