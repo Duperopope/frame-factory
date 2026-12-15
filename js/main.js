@@ -14,6 +14,9 @@ function escapeHTML(str) {
 
 class WarframeApp {
     constructor() {
+        this.requestVersion = 0;
+        this.catalogError = false;
+        this.category = "warframes";
         this.allItems = [];
         this.currentItems = [];
         this.displayedItems = 0;
@@ -61,17 +64,6 @@ class WarframeApp {
             window.uiManager.updateLanguageSelector();
         }
 
-        // Initialiser le Leaderboard Manager
-        if (window.leaderboardManager) {
-            await window.leaderboardManager.loadLeaderboard();
-            window.leaderboardManager.startAutoUpdate();
-        }
-
-        // Initialiser le Build Manager
-        if (window.buildManager) {
-            window.buildManager.initialize();
-        }
-
         // Initialiser l'Optimization Manager
         if (window.optimizationManager) {
             window.optimizationManager.initialize();
@@ -108,6 +100,8 @@ class WarframeApp {
             });
         }
 
+        document.getElementById('moreItems')?.addEventListener('click', () => this.loadMoreItems(true));
+
         // Gestion des erreurs globales
         window.addEventListener('error', (e) => {
             console.error('Global error:', e.error);
@@ -121,76 +115,59 @@ class WarframeApp {
     /**
      * Charge les données initiales
      */
-    async loadInitialData() {
+    async loadInitialData(language = window.translationManager?.currentLanguage || 'en') {
+        const version = ++this.requestVersion;
+        this.catalogError = false;
+        this.allItems = [];
+        window.optimizationManager?.updateItems([]);
+        this.updateCategoryCounts();
+        this.loadCategory(this.category);
         this.setLoading(true);
-        
         try {
-            const language = window.translationManager ? 
-                window.translationManager.currentLanguage : 'en';
-            
-            this.allItems = await window.warframeAPI.fetchAllItems(language);
-            if (!this.allItems.length) throw new Error("Empty item catalogue");
-            
-            // Mettre à jour les compteurs de catégories
+            const items = await window.warframeAPI.fetchAllItems(language);
+            if (version !== this.requestVersion) return false;
+            this.allItems = items;
             this.updateCategoryCounts();
-            
-            // Charger la catégorie par défaut
-            this.loadCategory('warframes');
-            
-            // Mettre à jour l'optimiseur avec les nouvelles données
-            if (window.optimizationManager) {
-                window.optimizationManager.updateItems(this.allItems);
-            }
-            
-            // Mettre à jour la date de dernière mise à jour
-            const lastUpdateEl = document.getElementById('lastUpdate');
-            if (lastUpdateEl) {
-                lastUpdateEl.textContent = new Date().toLocaleString();
-            }
-            
+            this.loadCategory(this.category);
+            window.optimizationManager?.updateItems(this.allItems);
+            const lastUpdate = document.getElementById('lastUpdate');
+            if (lastUpdate) lastUpdate.textContent = new Date().toLocaleString();
+            return true;
         } catch (error) {
-            console.error('Failed to load initial data:', error);
-            this.showError(window.translationManager.t('data_unavailable', 'Data unavailable. Please try again.'));
+            if (version !== this.requestVersion) return false;
+            this.catalogError = true;
+            this.allItems = [];
+            this.updateCategoryCounts();
+            this.loadCategory(this.category);
             return false;
         } finally {
-            this.setLoading(false);
+            if (version === this.requestVersion) this.setLoading(false);
         }
     }
 
-    /**
-     * Gère le changement de langue
-     */
     async handleLanguageChange(language) {
         this.updateSelectOptions();
-        this.setLoading(true);
-        
-        try {
-            // Recharger les données dans la nouvelle langue
-            this.allItems = await window.warframeAPI.fetchAllItems(language);
-            if (!this.allItems.length) throw new Error("Empty item catalogue");
-            
-            // Mettre à jour les compteurs
-            this.updateCategoryCounts();
-            
-            // Recharger la catégorie actuelle
-            const currentCategory = window.uiManager ? 
-                window.uiManager.currentCategory : 'warframes';
-            this.loadCategory(currentCategory);
-            
-            // Mettre à jour l'optimiseur
-            if (window.optimizationManager) {
-                window.optimizationManager.updateItems(this.allItems);
-            }
-            
-            // Mettre à jour les options des selects
-            this.updateSelectOptions();
-            
-        } catch (error) {
-            console.error('Failed to handle language change:', error);
-            this.showError(window.translationManager.t('data_unavailable', 'Data unavailable. Please try again.'));
-        } finally {
-            this.setLoading(false);
+        await this.loadInitialData(language);
+    }
+
+    updateCatalogStatus() {
+        const translate = (key, fallback) => window.translationManager?.t(key, fallback) || fallback;
+        const status = document.getElementById('catalogStatus');
+        if (status) status.textContent = this.isLoading
+            ? translate('api_loading', 'Loading…')
+            : this.catalogError
+                ? translate('data_unavailable', 'Data unavailable. Please try again.')
+                : this.currentItems.length
+                    ? `${this.displayedItems} / ${this.currentItems.length} ${translate('catalog_count', 'items displayed')}`
+                    : translate('catalog_empty', 'No matching items.');
+        const more = document.getElementById('moreItems');
+        if (more) {
+            more.textContent = translate('more_items', 'Show more items');
+            more.hidden = this.isLoading || this.displayedItems >= this.currentItems.length;
         }
+        document.getElementById('itemsContainer')?.setAttribute('aria-busy', String(this.isLoading));
+        const refresh = document.getElementById('refreshData');
+        if (refresh) refresh.disabled = this.isLoading;
     }
 
     /**
@@ -212,7 +189,9 @@ class WarframeApp {
      * Charge une catégorie d'items
      */
     loadCategory(category) {
-        this.currentItems = window.warframeAPI.filterByCategory(this.allItems, category);
+        this.category = category;
+        const candidates = window.warframeAPI.filterByCategory(this.allItems, category);
+        this.currentItems = window.warframeAPI.searchItems(candidates, document.getElementById('searchInput')?.value || '', window.translationManager?.currentLanguage || 'en');
         this.displayedItems = 0;
         
         // Mettre à jour le titre de la catégorie
@@ -245,7 +224,7 @@ class WarframeApp {
     /**
      * Charge plus d'items (scroll infini)
      */
-    loadMoreItems() {
+    loadMoreItems(fromButton = false) {
         const container = document.getElementById('itemsContainer');
         if (!container) return;
         
@@ -254,12 +233,16 @@ class WarframeApp {
             this.displayedItems + this.itemsPerPage
         );
         
+        let first = null;
         itemsToLoad.forEach(item => {
             const itemElement = this.createItemElement(item);
+            first ||= itemElement;
             container.appendChild(itemElement);
         });
         
         this.displayedItems += itemsToLoad.length;
+        this.updateCatalogStatus();
+        if (fromButton && first) { first.tabIndex = -1; first.focus(); }
     }
 
     /**
@@ -267,7 +250,7 @@ class WarframeApp {
      */
     createItemElement(item) {
         const div = document.createElement('div');
-        div.className = 'item-card rounded-lg p-4 cursor-pointer';
+        div.className = 'item-card rounded-lg p-4';
         
         const language = window.translationManager ? 
             window.translationManager.currentLanguage : 'en';
@@ -280,14 +263,14 @@ class WarframeApp {
             <div class="flex items-center space-x-3">
                 <div class="w-12 h-12 rounded-lg overflow-hidden flex-shrink-0">
                     ${imageUrl ? 
-                        `<img src="${imageUrl}" class="w-full h-full object-cover">` :
+                        `<img class="w-full h-full object-cover" loading="lazy">` :
                         `<div class="placeholder-image w-full h-full"><i class="fas fa-question"></i></div>`
                     }
                 </div>
                 <div class="flex-1 min-w-0">
                     <h3 class="font-semibold truncate"></h3>
                     <p class="text-sm text-secondary"></p>
-                    ${item.masteryReq ? `<p class="text-xs text-secondary">MR: ${item.masteryReq}</p>` : ''}
+                    ${item.masteryReq ? `<p class="text-xs text-secondary">MR: ${escapeHTML(item.masteryReq)}</p>` : ''}
                     ${itemDescription ? `<p class="text-xs text-secondary truncate"></p>` : ""}
                 </div>
             </div>
@@ -305,7 +288,8 @@ class WarframeApp {
         if (imageUrl) {
             const imgEl = div.querySelector('img');
             if (imgEl) {
-                imgEl.alt = itemName;
+                imgEl.alt = "";
+                imgEl.src = imageUrl;
                 imgEl.onerror = function() {
                     this.parentElement.innerHTML = '<div class="placeholder-image w-full h-full">?</div>';
                 };
@@ -334,31 +318,8 @@ class WarframeApp {
     /**
      * Gère la recherche
      */
-    handleSearch(query) {
-        if (!query || query.length < 2) {
-            // Recharger la catégorie actuelle si la recherche est vide
-            const currentCategory = window.uiManager ? 
-                window.uiManager.currentCategory : 'warframes';
-            this.loadCategory(currentCategory);
-            return;
-        }
-
-        const language = window.translationManager ? 
-            window.translationManager.currentLanguage : 'en';
-        
-        const currentCategory = window.uiManager ? 
-            window.uiManager.currentCategory : 'warframes';
-        
-        const categoryItems = window.warframeAPI.filterByCategory(this.allItems, currentCategory);
-        this.currentItems = window.warframeAPI.searchItems(categoryItems, query, language);
-        
-        this.displayedItems = 0;
-        const container = document.getElementById('itemsContainer');
-        if (container) {
-            container.innerHTML = '';
-        }
-        
-        this.loadMoreItems();
+    handleSearch() {
+        this.loadCategory(this.category);
     }
 
     /**
@@ -366,7 +327,7 @@ class WarframeApp {
      */
     setupInfiniteScroll() {
         const trigger = document.getElementById('loadMoreTrigger');
-        if (!trigger) return;
+        if (!trigger || !('IntersectionObserver' in window)) return;
 
         this.intersectionObserver = new IntersectionObserver((entries) => {
             entries.forEach(entry => {
@@ -466,6 +427,7 @@ class WarframeApp {
      */
     setLoading(loading) {
         this.isLoading = loading;
+        this.updateCatalogStatus();
         
         const spinner = document.getElementById('loadingSpinner');
         if (spinner) {

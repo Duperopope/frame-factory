@@ -6,6 +6,7 @@ class WarframeAPI {
         this.baseURL = 'https://api.warframestat.us';
         this.cdnURL = 'https://cdn.warframestat.us/img';
         this.cache = new Map();
+        this.requestVersion = 0;
         this.cacheTimeout = 5 * 60 * 1000; // 5 minutes
     }
 
@@ -23,52 +24,32 @@ class WarframeAPI {
     }
 
     async fetchAllItems(language = 'en') {
+        const version = ++this.requestVersion;
+        const update = state => { if (version === this.requestVersion) this.updateStatus(state); };
         const cacheKey = `allItems-${language}`;
         const cached = this.cache.get(cacheKey);
-        
-        // Vérifier le cache
         if (cached && Date.now() - cached.timestamp < this.cacheTimeout) {
-            this.updateStatus("cached");
+            update('cached');
             return cached.data;
         }
-
-        this.updateStatus("loading");
+        update('loading');
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 15000);
         try {
-            const response = await fetch(`${this.baseURL}/items?language=${language}`, {signal: AbortSignal.timeout(15000)});
-            if (!response.ok) {
-                throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-            }
-            
-            const items = await response.json();
-            if (!Array.isArray(items) || !items.length) throw new Error("Invalid item catalogue");
-            this.updateStatus("connected");
-            
-            // Mettre en cache
-            this.cache.set(cacheKey, {
-                data: items,
-                timestamp: Date.now()
-            });
-            
+            const response = await fetch(`${this.baseURL}/items?language=${encodeURIComponent(language)}`, {signal: controller.signal});
+            if (!response.ok) throw new Error('Catalogue unavailable');
+            const data = await response.json();
+            if (!Array.isArray(data)) throw new Error('Invalid catalogue');
+            const items = data.filter(item => item && typeof item === 'object' && !Array.isArray(item) && typeof item.name === 'string' && typeof item.category === 'string');
+            if (data.length && !items.length) throw new Error('Invalid catalogue entries');
+            this.cache.set(cacheKey, {data: items, timestamp: Date.now()});
+            update('connected');
             return items;
         } catch (error) {
-            console.error('Failed to fetch items:', error);
-            
-            // Fallback vers le cache expiré si disponible
-            if (cached) {
-                console.warn('Using expired cache data');
-                this.updateStatus("cached");
-                return cached.data;
-            }
-            
-            // Fallback vers l'anglais si ce n'est pas déjà le cas
-            if (language !== 'en') {
-                console.warn(`Falling back to English for items`);
-                return await this.fetchAllItems('en');
-            }
-            
-            this.updateStatus("unavailable");
-            return [];
-        }
+            if (cached) { update('cached'); return cached.data; }
+            update('unavailable');
+            throw error;
+        } finally { clearTimeout(timeout); }
     }
 
     /**
@@ -103,8 +84,8 @@ class WarframeAPI {
      * Obtient l'URL d'une image
      */
     getImageURL(imageName) {
-        if (!imageName) return null;
-        return `${this.cdnURL}/${imageName}`;
+        if (typeof imageName !== 'string' || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.(png|jpe?g|webp)$/i.test(imageName)) return null;
+        return `${this.cdnURL}/${encodeURIComponent(imageName)}`;
     }
 
     /**
@@ -113,9 +94,9 @@ class WarframeAPI {
     getLocalizedName(item, language = 'en') {
         // Priorité : nom localisé > nom par défaut > 'Unknown'
         if (item.localizedName && item.localizedName[language]) {
-            return item.localizedName[language];
+            return String(item.localizedName[language]);
         }
-        return item.name || 'Unknown';
+        return typeof item.name === 'string' ? item.name : 'Unknown';
     }
 
     /**
@@ -123,9 +104,9 @@ class WarframeAPI {
      */
     getLocalizedDescription(item, language = 'en') {
         if (item.localizedDescription && item.localizedDescription[language]) {
-            return item.localizedDescription[language];
+            return String(item.localizedDescription[language]);
         }
-        return item.description || '';
+        return typeof item.description === 'string' ? item.description : '';
     }
 
     /**
@@ -168,10 +149,10 @@ class WarframeAPI {
         ];
         
         return cosmeticKeywords.some(keyword => 
-            item.name?.includes(keyword) || 
-            item.type?.includes(keyword) ||
-            item.productCategory?.includes(keyword) ||
-            item.category?.includes(keyword)
+            String(item.name || '').includes(keyword) || 
+            String(item.type || '').includes(keyword) ||
+            String(item.productCategory || '').includes(keyword) ||
+            String(item.category || '').includes(keyword)
         );
     }
 
@@ -179,13 +160,13 @@ class WarframeAPI {
      * Recherche d'items par nom
      */
     searchItems(items, query, language = 'en') {
-        if (!query || query.length < 2) return items;
+        if (!query || !query.trim()) return items;
         
-        const searchTerm = query.toLowerCase();
+        const searchTerm = query.trim().toLowerCase();
         return items.filter(item => {
             const name = this.getLocalizedName(item, language).toLowerCase();
             const description = this.getLocalizedDescription(item, language).toLowerCase();
-            const type = (item.type || '').toLowerCase();
+            const type = String(item.type || '').toLowerCase();
             
             return name.includes(searchTerm) || 
                    description.includes(searchTerm) || 
