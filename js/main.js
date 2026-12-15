@@ -389,6 +389,9 @@ class WarframeApp {
     updateSelectOptions() {
         if (!window.translationManager) return;
 
+        const levelDisplay = document.getElementById('enemyLevelDisplay');
+        if (levelDisplay) levelDisplay.textContent = window.translationManager.t('level', 'Level') + ': ' + document.getElementById('enemyLevel').value;
+
         // Content Type
         const contentTypeSelect = document.getElementById('contentType');
         if (contentTypeSelect) {

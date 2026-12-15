@@ -118,7 +118,7 @@ class OptimizationManager {
      * Démarre l'optimisation
      */
     async startOptimization() {
-        if (this.isOptimizing) return;
+        if (this.isOptimizing) { this.stopOptimization(true); return; }
 
         // Récupérer les paramètres
         const contentType = document.getElementById('contentType')?.value || 'general';
@@ -133,13 +133,13 @@ class OptimizationManager {
         // Mettre à jour l'interface
         const startButton = document.getElementById('startOptimization');
         if (startButton) {
-            startButton.disabled = true;
+            startButton.disabled = false;
             startButton.innerHTML = '<i class="fas fa-pause mr-2"></i>' + 
-                (window.translationManager ? window.translationManager.t('optimizing', 'Optimizing...') : 'Optimizing...');
+                (window.translationManager ? window.translationManager.t('stop_demo', 'Stop demonstration') : 'Stop demonstration');
         }
 
         // Calculer le total de combinaisons
-        this.totalCombinations = this.calculateTotalCombinations(this.allItems);
+        this.totalCombinations = 30;
 
         // Simuler l'optimisation
         this.optimizationInterval = setInterval(() => {
@@ -149,7 +149,7 @@ class OptimizationManager {
             }
 
             // Simuler le test de combinaisons
-            const increment = Math.floor(Math.random() * 10000) + 1000;
+            const increment = 1;
             this.testedCombinations += increment;
 
             if (this.testedCombinations >= this.totalCombinations) {
@@ -174,7 +174,7 @@ class OptimizationManager {
     /**
      * Arrête l'optimisation
      */
-    stopOptimization() {
+    stopOptimization(cancelled = false) {
         this.isOptimizing = false;
         
         if (this.optimizationInterval) {
@@ -191,13 +191,13 @@ class OptimizationManager {
         }
 
         // Afficher les résultats
-        this.showOptimizationResults();
+        if (!cancelled) this.showOptimizationResults();
 
         // Notification
         if (window.uiManager) {
             window.uiManager.showNotification(
                 window.translationManager ? 
-                    window.translationManager.t('optimization_completed', 'Optimization completed') : 
+                    window.translationManager.t(cancelled ? 'demo_stopped' : 'optimization_completed', cancelled ? 'Demonstration stopped' : 'Demonstration completed') :
                     'Optimization completed',
                 'success'
             );
@@ -213,55 +213,12 @@ class OptimizationManager {
 
         const t = window.translationManager ? window.translationManager.t.bind(window.translationManager) : (key, fallback) => fallback || key;
 
-        resultsContainer.innerHTML = `
-            <div class="bg-tertiary rounded-lg p-6">
-                <h3 class="text-lg font-bold text-primary mb-4">
-                    🏆 ${t('optimal_build_found', 'Optimal Build Found')}
-                </h3>
-                <div class="space-y-4">
-                    <div>
-                        <h4 class="font-semibold">${t('warframe', 'Warframe')}: Saryn Prime</h4>
-                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
-                            <div>• Vitality (${t('rank', 'Rank')} 10)</div>
-                            <div>• Steel Fiber (${t('rank', 'Rank')} 10)</div>
-                            <div>• Intensify (${t('rank', 'Rank')} 5)</div>
-                            <div>• Stretch (${t('rank', 'Rank')} 5)</div>
-                            <div>• Streamline (${t('rank', 'Rank')} 5)</div>
-                            <div>• Hunter Adrenaline</div>
-                            <div>• Adaptation</div>
-                            <div>• Regenerative Molt</div>
-                        </div>
-                    </div>
-                    <div>
-                        <h4 class="font-semibold">${t('primary', 'Primary')}: Kuva Sobek (Toxin)</h4>
-                        <div class="grid grid-cols-2 gap-2 mt-2 text-sm">
-                            <div>• Serration (${t('rank', 'Rank')} 10)</div>
-                            <div>• Split Chamber (${t('rank', 'Rank')} 5)</div>
-                            <div>• Point Strike (${t('rank', 'Rank')} 5)</div>
-                            <div>• Vital Sense (${t('rank', 'Rank')} 5)</div>
-                            <div>• Rime Rounds (${t('rank', 'Rank')} 5)</div>
-                            <div>• Malignant Force (${t('rank', 'Rank')} 3)</div>
-                            <div>• Blaze (${t('rank', 'Rank')} 5)</div>
-                            <div>• Vigilante Armaments</div>
-                        </div>
-                    </div>
-                    <div class="bg-secondary rounded p-4">
-                        <div class="flex justify-between items-center">
-                            <span>${t('optimization_score', 'Optimization Score')}:</span>
-                            <span class="font-bold text-accent">98.7%</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span>${t('expected_dps', 'Expected DPS')}:</span>
-                            <span class="font-bold">2,847,291</span>
-                        </div>
-                        <div class="flex justify-between items-center">
-                            <span>${t('ehp', 'EHP')}:</span>
-                            <span class="font-bold">847,392</span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        `;
+        resultsContainer.replaceChildren();
+        const heading = document.createElement('h3');
+        heading.textContent = t('demo_result', 'Demonstration completed');
+        const note = document.createElement('p');
+        note.textContent = t('demo_notice', 'Interface demonstration. No build performance is calculated or submitted.');
+        resultsContainer.append(heading, note);
     }
 
     /**
@@ -272,40 +229,22 @@ class OptimizationManager {
         const seed = document.getElementById('optimizationSeed')?.value || this.generateRandomSeed();
 
         const data = {
-            timestamp: new Date().toISOString(),
-            totalCombinations: this.totalCombinations,
-            testedCombinations: this.testedCombinations,
+            kind: 'frame-factory-demo-parameters',
+            calculatedResults: false,
             parameters: {
-                contentType: contentType,
-                enemyLevel: document.getElementById('enemyLevel')?.value || 150,
+                contentType,
+                enemyLevel: Number(document.getElementById('enemyLevel')?.value || 150),
                 targetFaction: document.getElementById('targetFaction')?.value || 'grineer',
-                seed: seed
-            },
-            top100Builds: []
+                seed
+            }
         };
-
-        // Générer les 100 meilleurs builds (simulation)
-        for (let i = 1; i <= 100; i++) {
-            data.top100Builds.push({
-                rank: i,
-                score: (100 - i + Math.random()).toFixed(1),
-                warframe: "Saryn Prime",
-                primary: "Kuva Sobek",
-                secondary: "Kuva Nukor", 
-                melee: "Kronen Prime",
-                contentType: contentType,
-                seed: seed,
-                dps: Math.floor(Math.random() * 1000000) + 1000000,
-                ehp: Math.floor(Math.random() * 500000) + 500000
-            });
-        }
 
         // Créer et télécharger le fichier JSON
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `warframe-top100-builds-${new Date().toISOString().slice(0, 10)}.json`;
+        a.download = `frame-factory-parameters-${new Date().toISOString().slice(0, 10)}.json`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -327,7 +266,7 @@ class OptimizationManager {
      */
     updateItems(items) {
         this.allItems = items;
-        this.totalCombinations = this.calculateTotalCombinations(items);
+        this.totalCombinations = 30;
         this.updateOptimizationStats();
     }
 

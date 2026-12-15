@@ -17,7 +17,34 @@ class UIManager {
     init() {
         this.createTooltipElement();
         this.setupEventListeners();
+        this.setupAccessibleTabs();
         this.loadSavedPreferences();
+    }
+
+    setupAccessibleTabs() {
+        const tabs = [...document.querySelectorAll('.tab-button')];
+        tabs[0]?.parentElement.setAttribute('role', 'tablist');
+        tabs[0]?.parentElement.setAttribute('aria-label', 'FRAME Factory');
+        tabs.forEach((tab, index) => {
+            tab.id = 'tab-' + tab.dataset.tab;
+            tab.setAttribute('role', 'tab');
+            tab.setAttribute('aria-controls', tab.dataset.tab);
+            const panel = document.getElementById(tab.dataset.tab);
+            panel.setAttribute('role', 'tabpanel');
+            panel.setAttribute('aria-labelledby', tab.id);
+            tab.addEventListener('keydown', event => {
+                let next;
+                if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+                if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+                if (event.key === 'Home') next = 0;
+                if (event.key === 'End') next = tabs.length - 1;
+                if (next === undefined) return;
+                event.preventDefault();
+                this.showTab(tabs[next].dataset.tab);
+                tabs[next].focus();
+            });
+        });
+        this.showTab(this.currentTab);
     }
 
     /**
@@ -104,6 +131,8 @@ class UIManager {
         // Retirer la classe active de tous les boutons
         document.querySelectorAll('.tab-button').forEach(btn => {
             btn.classList.remove('active');
+            btn.setAttribute('aria-selected', 'false');
+            btn.tabIndex = -1;
         });
 
         // Afficher l'onglet sélectionné
@@ -116,6 +145,8 @@ class UIManager {
         const activeButton = document.querySelector(`[data-tab="${tabName}"]`);
         if (activeButton) {
             activeButton.classList.add('active');
+            activeButton.setAttribute('aria-selected', 'true');
+            activeButton.tabIndex = 0;
         }
 
         this.currentTab = tabName;
@@ -306,7 +337,9 @@ class UIManager {
      * Affiche une notification
      */
     showNotification(message, type = 'info', duration = 3000) {
+        document.querySelectorAll('.notification').forEach(item => item.remove());
         const notification = document.createElement('div');
+        notification.setAttribute('role', type === 'error' ? 'alert' : 'status');
         notification.className = `notification notification-${type}`;
         notification.style.cssText = `
             position: fixed;

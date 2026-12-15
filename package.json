@@ -1,13 +1,13 @@
 {
   "name": "frame-factory",
   "version": "0.1.6.0",
-  "description": "FRAME Factory - Advanced Warframe Build Optimizer with Multi-language Support",
+  "description": "FRAME Factory - catalogue and build interface prototype",
   "main": "index.html",
   "scripts": {
     "start": "http-server . -p 8000 -c-1 --cors",
     "dev": "http-server . -p 8000 -c-1 --cors -o",
     "build": "echo 'No build process needed for static files'",
-    "test": "echo 'No tests specified'"
+    "test": "node tests/browser.cjs"
   },
   "keywords": [
     "warframe",
@@ -30,10 +30,12 @@
   },
   "homepage": "https://github.com/Duperopope/frame-factory#readme",
   "engines": {
-    "node": ">=14.0.0"
+    "node": ">=20"
   },
   "devDependencies": {
-    "http-server": "^14.1.1"
+    "axe-core": "4.13.0",
+    "http-server": "^14.1.1",
+    "playwright": "1.63.0"
   },
   "browserslist": [
     "> 1%",

@@ -102,6 +102,8 @@ class TranslationManager {
             }
         });
 
+        document.querySelectorAll('[data-i18n-label]').forEach(el => el.setAttribute('aria-label', this.t(el.dataset.i18nLabel)));
+
         // Tooltips avec data-i18n-title
         document.querySelectorAll('[data-i18n-title]').forEach(el => {
             const key = el.getAttribute('data-i18n-title');

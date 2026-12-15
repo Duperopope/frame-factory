@@ -15,7 +15,7 @@ class PersistenceManager {
         this.startAutoSave();
         
         // Initialiser la contribution passive
-        this.startPassiveContribution();
+        // No fabricated background contribution in the public demonstration.
     }
 
     /**
