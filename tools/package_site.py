@@ -11,7 +11,7 @@ from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "dist"
-MODULES = ("translations", "api", "ui", "optimization", "main")
+MODULES = ("translations", "api", "ui", "optimization", "main", "guide")
 LANGUAGES = "de en es fr it ko pl pt ru uk zh".split()
 
 

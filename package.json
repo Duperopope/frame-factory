@@ -1,13 +1,13 @@
 {
   "name": "frame-factory",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "FRAME Factory — catalogue et export des paramètres de démonstration",
   "main": "index.html",
   "scripts": {
     "start": "http-server dist -a 127.0.0.1 -p 8000 -c-1",
     "dev": "npm run build && npm start",
     "build": "python tools/package_site.py",
-    "test": "node tests/browser.cjs"
+    "test": "node tests/browser.cjs && node tests/guide.cjs"
   },
   "keywords": [
     "warframe",

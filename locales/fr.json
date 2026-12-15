@@ -97,5 +97,15 @@
   "catalog_empty": "Aucun objet ne correspond à la recherche.",
   "catalog_count": "objets affichés",
   "more_items": "Afficher la suite",
-  "workspace_title": "Configurateur de scénario"
+  "workspace_title": "Configurateur de scénario",
+  "guide_entry": "Essai guidé",
+  "guide_tag": "Une minute pour essayer",
+  "guide_close": "Fermer",
+  "guide_title": "Votre premier fichier de scénario",
+  "guide_intro": "Changez la faction de l’exemple, puis téléchargez vos réglages. Votre scénario en cours reste intact.",
+  "guide_pick": "1. Choisissez une faction",
+  "guide_preview": "Votre fichier, actualisé immédiatement",
+  "guide_download": "2. Télécharger l’exemple",
+  "guide_done": "Fichier préparé. Retrouvez-le dans les téléchargements de votre navigateur. Vous savez maintenant exporter un scénario.",
+  "guide_limits": "Exemple de niveau 150. Ce fichier conserve les réglages, sans calculer de score de jeu. Réimportez-le ensuite avec « Importer un fichier JSON »."
 }

@@ -97,5 +97,15 @@
   "catalog_empty": "No items match this search.",
   "catalog_count": "items shown",
   "more_items": "Show more",
-  "workspace_title": "Scenario configurator"
+  "workspace_title": "Scenario configurator",
+  "guide_entry": "Guided trial",
+  "guide_tag": "A minute to try",
+  "guide_close": "Close",
+  "guide_title": "Your first scenario file",
+  "guide_intro": "Change the example faction, then download your settings. Your current scenario stays untouched.",
+  "guide_pick": "1. Choose a faction",
+  "guide_preview": "Your file, updated instantly",
+  "guide_download": "2. Download the example",
+  "guide_done": "File prepared. Find it in your browser downloads. You now know how to export a scenario.",
+  "guide_limits": "Example level 150. This file stores settings, without calculating a game score. Import it later using “Import settings”."
 }

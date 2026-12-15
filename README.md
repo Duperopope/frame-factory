@@ -54,3 +54,7 @@ La construction exclut les modules historiques de classement, de persistance, de
 ## Licence
 
 Le code est distribué sous licence MIT, décrite dans [LICENSE](LICENSE). Les licences de Tailwind CSS et Font Awesome Free sont incluses dans `dist/vendor/`. Ce projet indépendant n’est pas affilié à Digital Extremes.
+
+### Essai guidé
+
+[Ouvrir l’essai](https://duperopope.github.io/frame-factory/#demo) ou utiliser **Essai guidé**. Choisir une faction actualise immédiatement l’aperçu d’un fichier d’exemple. Le téléchargement utilise le même export validé que le configurateur. Fermer avec Échap ou le bouton Fermer conserve le scénario en cours. L’essai peut être rejoué sans compte. Les explications sont disponibles en français et anglais, avec repli anglais pour les autres langues.

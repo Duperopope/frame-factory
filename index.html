@@ -11,7 +11,7 @@
 
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/main.css?v=0.1.8">
+    <link rel="stylesheet" href="css/main.css?v=0.1.9">
 </head>
 <body class="light-mode">
     <noscript>
@@ -65,6 +65,7 @@
 
         <!-- Content -->
         <main id="content" tabindex="-1" class="container mx-auto px-6 py-8">
+            <button id="openGuide" class="guide-entry" type="button" data-i18n="guide_entry">Guided trial</button>
             <!-- Optimizer Tab -->
             <div id="optimizer" class="tab-content">
 <div class="workspace-title"><h2 data-i18n="workspace_title">Your next configuration.</h2></div><p class="demo-notice" data-i18n="demo_notice">Interface demonstration. No build performance is calculated or submitted.</p>
@@ -288,12 +289,24 @@
         </main>
     </div>
 
+    <dialog id="guideDialog" aria-labelledby="guideTitle">
+      <div class="guide-top"><span data-i18n="guide_tag">A minute to try</span><button id="closeGuide" type="button" data-i18n="guide_close">Close</button></div>
+      <h2 id="guideTitle" data-i18n="guide_title">Your first scenario file</h2>
+      <p data-i18n="guide_intro">Change the example faction, then download your settings. Your current scenario stays untouched.</p>
+      <label for="guideFaction" data-i18n="guide_pick">1. Choose a faction</label>
+      <select id="guideFaction"><option value="grineer">Grineer</option><option value="corpus">Corpus</option><option value="infested">Infested</option></select>
+      <div class="guide-preview"><span data-i18n="guide_preview">Your file, updated instantly</span><pre id="guideJson"></pre></div>
+      <button id="guideDownload" class="guide-download" type="button" data-i18n="guide_download">2. Download the example</button>
+      <p id="guideStatus" role="status"></p>
+      <p class="guide-fine" data-i18n="guide_limits">Example level 150. This file stores settings, without calculating a game score. Import it later using “Import settings”.</p>
+    </dialog>
     <!-- Public demonstration modules -->
 
-    <script src="js/translations.js?v=0.1.8"></script>
-    <script src="js/api.js?v=0.1.8"></script>
-    <script src="js/ui.js?v=0.1.8"></script>
-    <script src="js/optimization.js?v=0.1.8"></script>
-    <script src="js/main.js?v=0.1.8"></script>
+    <script src="js/translations.js?v=0.1.9"></script>
+    <script src="js/api.js?v=0.1.9"></script>
+    <script src="js/ui.js?v=0.1.9"></script>
+    <script src="js/optimization.js?v=0.1.9"></script>
+    <script src="js/main.js?v=0.1.9"></script>
+    <script src="js/guide.js?v=0.1.9"></script>
 </body>
 </html>

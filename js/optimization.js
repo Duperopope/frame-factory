@@ -214,6 +214,10 @@ class OptimizationManager {
             }
         };
 
+        this.exportParameters(data);
+    }
+
+    exportParameters(data) {
         this.validateParameters(data);
 
         // Créer et télécharger le fichier JSON
