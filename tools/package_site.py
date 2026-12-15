@@ -42,7 +42,7 @@ def build(stage):
                  "0NyytTlPJwB/BF5LtRV8rrABDbe3TdTXqNB3PdZ+UUUZAEIrdOJdmABqKjt4AXwIoJNaRVVZEXxpNrqvE1GAYQ==",
                  {"css/all.min.css": "css/all.min.css", "LICENSE.txt": "LICENSE-fontawesome.txt", **fonts})
 
-    files = ["LICENSE", "index.html", "css/main.css"]
+    files = ["LICENSE", "index.html", "css/main.css", "assets/manrope.woff2", "assets/manrope-OFL.txt"]
     files += [f"js/{name}.js" for name in MODULES]
     files += [f"locales/{lang}.json" for lang in LANGUAGES]
     for name in files:

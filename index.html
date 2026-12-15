@@ -11,7 +11,7 @@
 
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/main.css?v=0.1.7">
+    <link rel="stylesheet" href="css/main.css?v=0.1.8">
 </head>
 <body class="light-mode">
     <noscript>
@@ -29,7 +29,7 @@
             <div class="container mx-auto px-6 py-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
-                        <i class="fas fa-cogs text-primary text-2xl" aria-hidden="true"></i>
+                        <svg class="factory-mark" width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><path d="M5 5h30v8H14v7h16v8H14v7H5z" fill="currentColor"/><path d="M25 35h10V25" fill="none" stroke="currentColor" stroke-width="3"/></svg>
                         <h1 class="text-2xl font-bold text-primary" data-i18n="app_title">FRAME Factory</h1>
                         <span class="text-sm bg-tertiary px-3 py-1 rounded-full" data-i18n="app_version">Prototype</span>
                     </div>
@@ -65,9 +65,10 @@
 
         <!-- Content -->
         <main id="content" tabindex="-1" class="container mx-auto px-6 py-8">
-            <p class="demo-notice" data-i18n="demo_notice">Interface demonstration. No build performance is calculated or submitted.</p>
             <!-- Optimizer Tab -->
             <div id="optimizer" class="tab-content">
+<div class="workspace-title"><h2 data-i18n="workspace_title">Your next configuration.</h2></div><p class="demo-notice" data-i18n="demo_notice">Interface demonstration. No build performance is calculated or submitted.</p>
+            
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Optimization Controls -->
                     <div>
@@ -123,7 +124,17 @@
 
                     </div>
                     <div class="space-y-6">
-                        <!-- Statistics -->
+                        <div class="orbital-stage" aria-hidden="true">
+<span class="orbital-caption">FRAME FACTORY / LAB</span>
+<svg viewBox="0 0 640 330" class="orbital-art">
+<defs><pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#7195c4" stroke-opacity=".16"/></pattern><linearGradient id="metal" x2="1" y2="1"><stop stop-color="#f2f7ff"/><stop offset=".45" stop-color="#97bcea"/><stop offset="1" stop-color="#396697"/></linearGradient></defs>
+<rect width="640" height="330" fill="url(#grid)"/>
+<g fill="none" stroke="#759bc6" stroke-width="1"><ellipse cx="320" cy="170" rx="225" ry="78" transform="rotate(-20 320 170)"/><ellipse cx="320" cy="170" rx="190" ry="128" transform="rotate(15 320 170)"/><path d="M40 170h560M320 15v300" stroke-dasharray="3 8"/></g>
+<g id="orbital-core" transform="translate(320 165)"><path d="M0-110 87-61 87 40 0 95-87 40-87-61z" fill="url(#metal)" stroke="#d4e7ff" stroke-width="2"/><path d="M0-110V-8L87 40M0-8-87 40M0-8 87-61M0-8-87-61M0-8V95" fill="none" stroke="#183e6c" stroke-width="2"/><path d="M0-58 43-33 43 16 0 42-43 16-43-33z" fill="#102c50" stroke="#d5e8ff"/><path d="M-15-23h32v10H-5v12h17v10H-5v12h-10z" fill="#c8ee8c"/></g>
+<circle cx="320" cy="165" r="137" fill="none" stroke="#c8ee8c" stroke-width="4" stroke-dasharray="0 861" id="orbital-progress" transform="rotate(-90 320 165)"/>
+<g fill="#c8ee8c"><circle cx="102" cy="202" r="5"/><circle cx="516" cy="80" r="4"/></g>
+</svg><span class="orbital-index">01 — CONFIGURATION</span></div>
+<!-- Statistics -->
                         <div class="bg-secondary rounded-xl border border-custom p-6">
                             <h2 class="text-xl font-bold text-primary mb-4" data-i18n="statistics">Statistics</h2>
                             <div class="demo-stats">
@@ -279,10 +290,10 @@
 
     <!-- Public demonstration modules -->
 
-    <script src="js/translations.js?v=0.1.7"></script>
-    <script src="js/api.js?v=0.1.7"></script>
-    <script src="js/ui.js?v=0.1.7"></script>
-    <script src="js/optimization.js?v=0.1.7"></script>
-    <script src="js/main.js?v=0.1.7"></script>
+    <script src="js/translations.js?v=0.1.8"></script>
+    <script src="js/api.js?v=0.1.8"></script>
+    <script src="js/ui.js?v=0.1.8"></script>
+    <script src="js/optimization.js?v=0.1.8"></script>
+    <script src="js/main.js?v=0.1.8"></script>
 </body>
 </html>

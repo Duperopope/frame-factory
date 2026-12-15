@@ -485,3 +485,17 @@ window.debugWarframe = () => {
         console.log('Warframe App Debug Info:', window.warframeApp.getDebugInfo());
     }
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+    const progress = document.getElementById('progressPercent');
+    const sync = () => {
+        const amount = Math.max(0, Math.min(100, parseFloat(progress.textContent) || 0));
+        document.getElementById('orbital-progress').setAttribute('stroke-dasharray', (amount * 8.61) + ' 861');
+    };
+    new MutationObserver(sync).observe(progress, { childList: true, characterData: true, subtree: true });
+    document.getElementById('enemyLevel').addEventListener('input', event => {
+        const angle = (Number(event.target.value) / 10) % 35 - 17;
+        document.getElementById('orbital-core').setAttribute('transform', 'translate(320 165) rotate(' + angle + ')');
+    });
+    sync();
+});

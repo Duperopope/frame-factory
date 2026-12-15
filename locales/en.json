@@ -96,5 +96,6 @@
   "import_error": "Choose a valid FRAME Factory settings file.",
   "catalog_empty": "No items match this search.",
   "catalog_count": "items shown",
-  "more_items": "Show more"
+  "more_items": "Show more",
+  "workspace_title": "Scenario configurator"
 }

@@ -96,5 +96,6 @@
   "import_error": "Import impossible. Choisissez un fichier de réglages FRAME Factory valide.",
   "catalog_empty": "Aucun objet ne correspond à la recherche.",
   "catalog_count": "objets affichés",
-  "more_items": "Afficher la suite"
+  "more_items": "Afficher la suite",
+  "workspace_title": "Configurateur de scénario"
 }

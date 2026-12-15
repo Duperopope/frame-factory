@@ -1,6 +1,6 @@
 {
   "name": "frame-factory",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "description": "FRAME Factory — catalogue et export des paramètres de démonstration",
   "main": "index.html",
   "scripts": {
