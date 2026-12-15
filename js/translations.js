@@ -38,7 +38,8 @@ class TranslationManager {
         }
 
         this.currentLanguage = language;
-        localStorage.setItem('warframe-language', language);
+        try { localStorage.setItem('warframe-language', language); } catch {}
+        document.documentElement.lang = language;
 
         // Charger les traductions si pas déjà en cache
         if (!this.translations[language]) {
@@ -144,7 +145,8 @@ class TranslationManager {
      * Initialise le système de traduction
      */
     async initialize() {
-        const savedLanguage = localStorage.getItem('warframe-language') || 'en';
+        let savedLanguage = 'en';
+        try { savedLanguage = localStorage.getItem('warframe-language') || 'en'; } catch {}
         await this.setLanguage(savedLanguage);
         return this.currentLanguage;
     }

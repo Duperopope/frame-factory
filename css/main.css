@@ -755,3 +755,10 @@ i.fas, i.far, i.fab {
     border-radius: 50%;
     background-color: white;
 }
+
+/* Keep controls readable and reachable on narrow screens. */
+.light-mode,.dark-mode{--accent:#b82843}
+button:focus-visible,a:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #1666b5;outline-offset:3px}
+#optimizationSeed{min-width:0}
+@media(max-width:640px){header .flex.items-center.justify-between{flex-wrap:wrap;gap:12px}header h1{font-size:1.15rem}header .space-x-3{flex-wrap:wrap}header .text-sm{font-size:.75rem}.grid>*{min-width:0}#parallelSearch{white-space:normal}nav .tab-button{padding-inline:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

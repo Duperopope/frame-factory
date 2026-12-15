@@ -25,7 +25,7 @@
                         <span class="text-sm bg-tertiary px-3 py-1 rounded-full" data-i18n="app_version">v0.1.6.0 LIVE</span>
                     </div>
                     <div class="flex items-center space-x-4">
-                        <select id="languageSelect" class="bg-secondary border border-custom px-3 py-2 rounded-lg text-secondary" data-i18n-title="select_language">
+                        <select id="languageSelect" aria-label="Language" class="bg-secondary border border-custom px-3 py-2 rounded-lg text-secondary" data-i18n-title="select_language">
                             <!-- Options will be populated by JavaScript -->
                         </select>
                         <div id="apiStatus" class="flex items-center space-x-2">
@@ -72,30 +72,30 @@
                             
                             <div class="space-y-4">
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" data-i18n="content_type">Content Type</label>
+                                    <label for="contentType" class="block text-sm font-medium mb-2" data-i18n="content_type">Content Type</label>
                                     <select id="contentType" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
                                         <!-- Options will be populated by JavaScript -->
                                     </select>
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" data-i18n="enemy_level">Enemy Level</label>
+                                    <label for="enemyLevel" class="block text-sm font-medium mb-2" data-i18n="enemy_level">Enemy Level</label>
                                     <input type="range" id="enemyLevel" min="1" max="9999" value="150" class="w-full">
                                     <span id="enemyLevelDisplay" class="text-sm text-secondary">Level: 150</span>
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" data-i18n="target_faction">Target Faction</label>
+                                    <label for="targetFaction" class="block text-sm font-medium mb-2" data-i18n="target_faction">Target Faction</label>
                                     <select id="targetFaction" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
                                         <!-- Options will be populated by JavaScript -->
                                     </select>
                                 </div>
 
                                 <div>
-                                    <label class="block text-sm font-medium mb-2" data-i18n="optimization_seed">Optimization Seed</label>
+                                    <label for="optimizationSeed" class="block text-sm font-medium mb-2" data-i18n="optimization_seed">Optimization Seed</label>
                                     <div class="flex space-x-2">
                                         <input type="text" id="optimizationSeed" data-i18n-placeholder="optimization_seed" class="flex-1 bg-tertiary border border-custom px-3 py-2 rounded-lg">
-                                        <button id="randomSeed" class="bg-accent text-white px-3 py-2 rounded-lg hover:bg-opacity-80" data-i18n-title="desc_random_seed">
+                                        <button id="randomSeed" aria-label="Random seed" class="bg-accent text-white px-3 py-2 rounded-lg hover:bg-opacity-80" data-i18n-title="desc_random_seed">
                                             <i class="fas fa-dice"></i>
                                         </button>
                                     </div>
@@ -196,7 +196,7 @@
                             
                             <div class="mt-6">
                                 <label class="block text-sm font-medium mb-2" data-i18n="search">Search</label>
-                                <input type="text" id="searchInput" data-i18n-placeholder="search_items" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
+                                <input type="text" id="searchInput" aria-label="Search items" data-i18n-placeholder="search_items" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
                             </div>
                         </div>
                     </div>

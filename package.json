@@ -23,12 +23,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/username/frame-factory.git"
+    "url": "git+https://github.com/Duperopope/frame-factory.git"
   },
   "bugs": {
-    "url": "https://github.com/username/frame-factory/issues"
+    "url": "https://github.com/Duperopope/frame-factory/issues"
   },
-  "homepage": "https://github.com/username/frame-factory#readme",
+  "homepage": "https://github.com/Duperopope/frame-factory#readme",
   "engines": {
     "node": ">=14.0.0"
   },
