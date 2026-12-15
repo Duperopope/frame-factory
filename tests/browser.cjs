@@ -21,6 +21,7 @@ const server = http.createServer((request, response) => {
   try {
     for (const width of [375,1440]) for (const failure of [false,true]) {
       const context = await browser.newContext({viewport:{width,height:900},reducedMotion:'reduce'});
+      if (width === 375 && !failure) await context.addInitScript(() => localStorage.setItem('warframe-language', 'ja'));
       const mutations = [], errors = [];
       await context.route('**/*', route => {
         const request = route.request(), url = new URL(request.url());
@@ -35,6 +36,8 @@ const server = http.createServer((request, response) => {
       await page.waitForFunction(() => document.querySelector('#contentType').options.length === 5);
       await page.waitForFunction(f => document.querySelector('[data-api-state]').dataset.i18n === (f ? 'api_unavailable' : 'api_connected'), failure);
       assert.equal(await page.locator('#targetFaction option').count(),5);
+      assert.equal(await page.locator('html').getAttribute('lang'),'en');
+      assert.equal(await page.locator('#languageSelect option[value=ja]').count(),0);
       await page.selectOption('#contentType','general');
       await page.selectOption('#targetFaction','corpus');
       await page.selectOption('#languageSelect','fr');
