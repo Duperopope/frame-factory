@@ -149,7 +149,7 @@ class WarframeAPI {
         ];
         
         return cosmeticKeywords.some(keyword => 
-            String(item.name || '').includes(keyword) || 
+            String(item.name || '').includes(keyword) ||
             String(item.type || '').includes(keyword) ||
             String(item.productCategory || '').includes(keyword) ||
             String(item.category || '').includes(keyword)

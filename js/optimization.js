@@ -199,7 +199,9 @@ class OptimizationManager {
      */
     startParallelSearch() {
         const contentType = document.getElementById('contentType')?.value || 'general';
-        const seed = document.getElementById('optimizationSeed')?.value || this.generateRandomSeed();
+        const seedField = document.getElementById('optimizationSeed');
+        const seed = seedField.value.replace(/[\u0000-\u001f\u007f]/g, '').trim() || this.generateRandomSeed();
+        seedField.value = seed;
 
         const data = {
             kind: 'frame-factory-demo-parameters',
@@ -211,6 +213,8 @@ class OptimizationManager {
                 seed
             }
         };
+
+        this.validateParameters(data);
 
         // Créer et télécharger le fichier JSON
         const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -239,7 +243,6 @@ class OptimizationManager {
      */
     updateItems(items) {
         this.allItems = items;
-        this.resetDemo();
     }
 
     resetDemo() {

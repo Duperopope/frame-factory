@@ -45,6 +45,9 @@ class UIManager {
             });
         });
         this.showTab(this.currentTab);
+        document.querySelectorAll('.category-btn').forEach(button => {
+            button.setAttribute('aria-pressed', String(button.dataset.category === this.currentCategory));
+        });
     }
 
     /**
@@ -158,6 +161,7 @@ class UIManager {
     setActiveCategory(category) {
         // Retirer l'état actif de tous les boutons de catégorie
         document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.setAttribute('aria-pressed', String(btn.dataset.category === category));
             btn.classList.remove('bg-accent', 'text-white');
             btn.classList.add('hover:bg-tertiary');
         });
@@ -285,7 +289,7 @@ class UIManager {
     setTheme(theme) {
         this.currentTheme = theme;
         document.body.className = `${theme}-mode`;
-        localStorage.setItem('warframe-theme', theme);
+        try { localStorage.setItem('warframe-theme', theme); } catch { /* Temporary session */ }
 
         // Mettre à jour les boutons radio
         const lightTheme = document.getElementById('lightTheme');
@@ -321,16 +325,12 @@ class UIManager {
      * Charge les préférences sauvegardées
      */
     loadSavedPreferences() {
-        const savedTheme = localStorage.getItem('warframe-theme') || 'light';
-        const savedLanguage = localStorage.getItem('warframe-language') || 'en';
-        
-        this.setTheme(savedTheme);
-        
-        // La langue sera chargée par le TranslationManager
-        const languageSelect = document.getElementById('languageSelect');
-        if (languageSelect) {
-            languageSelect.value = savedLanguage;
-        }
+        let dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        try {
+            const saved = localStorage.getItem('warframe-theme');
+            if (saved === 'dark' || saved === 'light') dark = saved === 'dark';
+        } catch { /* Use system preferences */ }
+        this.setTheme(dark ? 'dark' : 'light');
     }
 
     /**
@@ -354,7 +354,8 @@ class UIManager {
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
             transform: translateX(100%);
             transition: transform 0.3s ease;
-            max-width: 300px;
+            max-width: min(300px, calc(100vw - 40px));
+            pointer-events: none;
         `;
         
         if (type === 'error') {
@@ -400,6 +401,7 @@ class UIManager {
             option.textContent = lang.native;
             languageSelect.appendChild(option);
         });
+        languageSelect.value = window.translationManager.currentLanguage;
     }
 
     /**

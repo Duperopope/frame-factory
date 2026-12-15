@@ -27,7 +27,7 @@
   "api_status": "API 상태",
   "last_update": "마지막 업데이트",
   "refresh_data": "데이터 새로고침",
-  "app_title": "FRAME Factory — Interface prototype",
+  "app_title": "FRAME Factory",
   "app_version": "Prototype",
   "demo_notice": "Interface demonstration. The progress is simulated. No build performance is calculated or submitted. The catalogue requires the external API.",
   "stop_demo": "Stop demonstration",
@@ -51,5 +51,7 @@
   "api_loading": "Loading data",
   "api_cached": "Cached data",
   "api_unavailable": "API unavailable",
-  "data_unavailable": "Data unavailable. Please try again."
+  "data_unavailable": "Data unavailable. Please try again.",
+  "desc_optimizer": "Choose, export or restore settings.",
+  "desc_codex": "Browse items loaded from WarframeStat."
 }

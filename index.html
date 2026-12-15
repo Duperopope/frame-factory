@@ -5,27 +5,36 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title data-i18n="app_title">FRAME Factory</title>
     
-    <!-- External Dependencies -->
-    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <!-- Packaged styles -->
+    <link href="vendor/css/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="vendor/css/all.min.css">
 
     
     <!-- Custom Styles -->
-    <link rel="stylesheet" href="css/main.css?v=1751510160">
+    <link rel="stylesheet" href="css/main.css?v=0.1.7">
 </head>
 <body class="light-mode">
+    <noscript>
+        <main class="demo-notice">
+            <h1>FRAME Factory</h1>
+            <p>This prototype needs JavaScript to display the catalogue and export settings.</p>
+            <p lang="fr">Activez JavaScript pour consulter le catalogue et exporter vos réglages.</p>
+        </main>
+        <style>.min-h-screen,.skip-main{display:none}</style>
+    </noscript>
+    <a class="skip-main" href="#content" data-i18n="skip_main">Skip to content</a>
     <div class="min-h-screen bg-primary">
         <!-- Header -->
         <header class="bg-secondary border-b border-custom shadow-lg">
             <div class="container mx-auto px-6 py-4">
                 <div class="flex items-center justify-between">
                     <div class="flex items-center space-x-3">
-                        <i class="fas fa-cogs text-primary text-2xl"></i>
-                        <h1 class="text-2xl font-bold text-primary" data-i18n="app_title">Warframe Build Optimizer</h1>
+                        <i class="fas fa-cogs text-primary text-2xl" aria-hidden="true"></i>
+                        <h1 class="text-2xl font-bold text-primary" data-i18n="app_title">FRAME Factory</h1>
                         <span class="text-sm bg-tertiary px-3 py-1 rounded-full" data-i18n="app_version">Prototype</span>
                     </div>
                     <div class="flex items-center space-x-4">
-                        <select id="languageSelect" aria-label="Language" class="bg-secondary border border-custom px-3 py-2 rounded-lg text-secondary" data-i18n-title="select_language">
+                        <select id="languageSelect" aria-label="Language" data-i18n-label="select_language" class="bg-secondary border border-custom px-3 py-2 rounded-lg text-secondary" data-i18n-title="select_language">
                             <!-- Options will be populated by JavaScript -->
                         </select>
                         <div id="apiStatus" role="status" class="flex items-center space-x-2">
@@ -42,32 +51,26 @@
             <div class="container mx-auto px-6">
                 <div class="flex space-x-1 overflow-x-auto">
                     <button class="tab-button px-6 py-3 rounded-t-lg active" data-tab="optimizer" data-i18n="optimizer" data-i18n-title="desc_optimizer">
-                        <i class="fas fa-search mr-2"></i><span data-i18n="optimizer">Optimizer</span>
+                        <i class="fas fa-sliders mr-2" aria-hidden="true"></i><span data-i18n="optimizer">Optimizer</span>
                     </button>
                     <button class="tab-button px-6 py-3 rounded-t-lg" data-tab="codex" data-i18n="codex" data-i18n-title="desc_codex">
-                        <i class="fas fa-book mr-2"></i><span data-i18n="codex">Codex</span>
-                    </button>
-                    <button class="tab-button px-6 py-3 rounded-t-lg" data-tab="leaderboard" data-i18n="leaderboard" data-i18n-title="desc_leaderboard">
-                        <i class="fas fa-trophy mr-2"></i><span data-i18n="leaderboard">Leaderboard</span>
-                    </button>
-                    <button class="tab-button px-6 py-3 rounded-t-lg" data-tab="builder" data-i18n="builder" data-i18n-title="desc_builder">
-                        <i class="fas fa-hammer mr-2"></i><span data-i18n="builder">Builder</span>
+                        <i class="fas fa-book mr-2" aria-hidden="true"></i><span data-i18n="codex">Codex</span>
                     </button>
                     <button class="tab-button px-6 py-3 rounded-t-lg" data-tab="settings" data-i18n="settings" data-i18n-title="desc_settings">
-                        <i class="fas fa-cog mr-2"></i><span data-i18n="settings">Settings</span>
+                        <i class="fas fa-cog mr-2" aria-hidden="true"></i><span data-i18n="settings">Settings</span>
                     </button>
                 </div>
             </div>
         </nav>
 
         <!-- Content -->
-        <main class="container mx-auto px-6 py-8">
+        <main id="content" tabindex="-1" class="container mx-auto px-6 py-8">
             <p class="demo-notice" data-i18n="demo_notice">Interface demonstration. No build performance is calculated or submitted.</p>
             <!-- Optimizer Tab -->
             <div id="optimizer" class="tab-content">
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <!-- Optimization Controls -->
-                    <div class="lg:col-span-1">
+                    <div>
                         <div class="bg-secondary rounded-xl border border-custom p-6 mb-6">
                             <h2 class="text-xl font-bold text-primary mb-4" data-i18n="optimization_parameters">Optimization Parameters</h2>
                             
@@ -95,7 +98,7 @@
                                 <div>
                                     <label for="optimizationSeed" class="block text-sm font-medium mb-2" data-i18n="optimization_seed">Optimization Seed</label>
                                     <div class="flex space-x-2">
-                                        <input type="text" id="optimizationSeed" data-i18n-placeholder="optimization_seed" class="flex-1 bg-tertiary border border-custom px-3 py-2 rounded-lg">
+                                        <input type="text" id="optimizationSeed" maxlength="256" data-i18n-placeholder="optimization_seed" class="flex-1 bg-tertiary border border-custom px-3 py-2 rounded-lg">
                                         <button id="randomSeed" aria-label="Generate seed" data-i18n-label="generate_seed" class="bg-accent text-white px-3 py-2 rounded-lg hover:bg-opacity-80" data-i18n-title="desc_random_seed">
                                             <span aria-hidden="true">↻</span>
                                         </button>
@@ -104,19 +107,26 @@
 
                                 <div class="space-y-2">
                                     <button id="startOptimization" class="w-full bg-accent text-white py-3 rounded-lg hover:bg-opacity-80 transition-colors" data-i18n-title="desc_start_optimization">
-                                        <i class="fas fa-play mr-2"></i><span data-i18n="start_optimization">Run demonstration</span>
+                                        <i class="fas fa-play mr-2" aria-hidden="true"></i><span data-i18n="start_optimization">Run demonstration</span>
                                     </button>
                                     <button id="parallelSearch" class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-opacity-80 transition-colors" data-i18n-title="desc_parallel_search">
-                                        <i class="fas fa-rocket mr-2"></i><span data-i18n="parallel_search">Export parameters (JSON)</span>
+                                        <i class="fas fa-download mr-2" aria-hidden="true"></i><span data-i18n="parallel_search">Export parameters (JSON)</span>
                                     </button>
+                                    <input type="file" id="settingsFile" accept=".json,application/json" hidden>
+                                    <button id="importSettings" class="w-full py-3 rounded-lg">
+                                        <i class="fas fa-upload mr-2" aria-hidden="true"></i><span data-i18n="import_settings">Import settings</span>
+                                    </button>
+                                    <p role="status" class="text-sm" id="importStatus"></p>
                                 </div>
                             </div>
                         </div>
 
+                    </div>
+                    <div class="space-y-6">
                         <!-- Statistics -->
                         <div class="bg-secondary rounded-xl border border-custom p-6">
-                            <h3 class="text-lg font-bold text-primary mb-4" data-i18n="statistics">Statistics</h3>
-                            <div class="space-y-4">
+                            <h2 class="text-xl font-bold text-primary mb-4" data-i18n="statistics">Statistics</h2>
+                            <div class="demo-stats">
                                 <div>
                                     <span class="text-sm" data-i18n="total_combinations">Total Combinations</span>
                                     <div id="totalCombinations" class="number-display text-lg font-mono">
@@ -144,18 +154,14 @@
                                 </div>
                             </div>
                         </div>
-                    </div>
-
-                    <!-- Results -->
-                    <div class="lg:col-span-2">
+                        <!-- Results -->
                         <div class="bg-secondary rounded-xl border border-custom p-6">
                             <h2 class="text-xl font-bold text-primary mb-4">
                                 <i class="fas fa-chart-line mr-2" aria-hidden="true"></i><span data-i18n="optimization_results">Demonstration results</span>
                             </h2>
                             
                             <div role="status" id="optimizationResults" class="space-y-4">
-                                <div class="text-center py-12 text-secondary">
-                                    <i class="fas fa-search text-4xl mb-4 opacity-50"></i>
+                                <div class="text-secondary">
                                     <p data-i18n="click_start_optimization">Run the demonstration to explore the interface.</p>
                                 </div>
                             </div>
@@ -169,35 +175,35 @@
                 <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
                     <!-- Category Sidebar -->
                     <div class="lg:col-span-1">
-                        <div class="bg-secondary rounded-xl border border-custom p-6 sticky top-4">
+                        <div class="bg-secondary rounded-xl border border-custom p-6">
                             <h2 class="text-xl font-bold text-primary mb-4" data-i18n="categories">Categories</h2>
                             <div class="space-y-2">
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg bg-accent text-white" data-category="warframes" data-i18n-title="category_warframes">
-                                    <i class="fas fa-user-astronaut mr-2"></i><span data-i18n="category_warframes">Warframes</span> <span id="warframes-count" class="float-right">0</span>
+                                    <i class="fas fa-user-astronaut mr-2" aria-hidden="true"></i><span data-i18n="category_warframes">Warframes</span> <span id="warframes-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="primary" data-i18n-title="category_primary">
-                                    <i class="fas fa-crosshairs mr-2"></i><span data-i18n="category_primary">Primary</span> <span id="primary-count" class="float-right">0</span>
+                                    <i class="fas fa-crosshairs mr-2" aria-hidden="true"></i><span data-i18n="category_primary">Primary</span> <span id="primary-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="secondary" data-i18n-title="category_secondary">
-                                    <i class="fas fa-gun mr-2"></i><span data-i18n="category_secondary">Secondary</span> <span id="secondary-count" class="float-right">0</span>
+                                    <i class="fas fa-gun mr-2" aria-hidden="true"></i><span data-i18n="category_secondary">Secondary</span> <span id="secondary-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="melee" data-i18n-title="category_melee">
-                                    <i class="fas fa-khanda mr-2"></i><span data-i18n="category_melee">Melee</span> <span id="melee-count" class="float-right">0</span>
+                                    <i class="fas fa-khanda mr-2" aria-hidden="true"></i><span data-i18n="category_melee">Melee</span> <span id="melee-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="mods" data-i18n-title="category_mods">
-                                    <i class="fas fa-puzzle-piece mr-2"></i><span data-i18n="category_mods">Mods</span> <span id="mods-count" class="float-right">0</span>
+                                    <i class="fas fa-puzzle-piece mr-2" aria-hidden="true"></i><span data-i18n="category_mods">Mods</span> <span id="mods-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="arcanes" data-i18n-title="category_arcanes">
-                                    <i class="fas fa-gem mr-2"></i><span data-i18n="category_arcanes">Arcanes</span> <span id="arcanes-count" class="float-right">0</span>
+                                    <i class="fas fa-gem mr-2" aria-hidden="true"></i><span data-i18n="category_arcanes">Arcanes</span> <span id="arcanes-count" class="float-right">0</span>
                                 </button>
                                 <button class="category-btn w-full text-left px-3 py-2 rounded-lg hover:bg-tertiary" data-category="misc" data-i18n-title="category_misc">
-                                    <i class="fas fa-box mr-2"></i><span data-i18n="category_misc">Misc</span> <span id="misc-count" class="float-right">0</span>
+                                    <i class="fas fa-box mr-2" aria-hidden="true"></i><span data-i18n="category_misc">Misc</span> <span id="misc-count" class="float-right">0</span>
                                 </button>
                             </div>
                             
                             <div class="mt-6">
-                                <label class="block text-sm font-medium mb-2" data-i18n="search">Search</label>
-                                <input type="text" id="searchInput" aria-label="Search items" data-i18n-placeholder="search_items" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
+                                <label for="searchInput" class="block text-sm font-medium mb-2" data-i18n="search">Search</label>
+                                <input type="text" id="searchInput" data-i18n-placeholder="search_items" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg">
                             </div>
                         </div>
                     </div>
@@ -212,10 +218,12 @@
                                 <div id="loadingSpinner" class="loading-spinner w-6 h-6 rounded-full hidden"></div>
                             </div>
                             
-                            <div id="itemsGrid" class="infinite-scroll">
+                            <p id="catalogStatus" role="status" class="mb-4"></p>
+                            <div id="itemsGrid">
                                 <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4" id="itemsContainer">
                                     <!-- Items will be populated dynamically -->
                                 </div>
+                                <button id="moreItems" class="mt-4 rounded-lg p-3 w-full" data-i18n="more_items" hidden>Show more</button>
                                 <div id="loadMoreTrigger" class="h-20 flex items-center justify-center">
                                     <div class="loading-spinner w-8 h-8 rounded-full hidden"></div>
                                 </div>
@@ -225,41 +233,11 @@
                 </div>
             </div>
 
-            <!-- Leaderboard Tab -->
-            <div id="leaderboard" class="tab-content hidden">
-                <div class="bg-secondary rounded-xl border border-custom p-6">
-                    <h2 class="text-xl font-bold text-primary mb-6">
-                        <i class="fas fa-trophy mr-2"></i><span data-i18n="top_100_builds">Top 100 Builds</span>
-                    </h2>
-                    
-                    <div id="leaderboardList" class="space-y-4">
-                        <div class="text-center py-12 text-secondary">
-                            <i class="fas fa-trophy text-4xl mb-4 opacity-50"></i>
-                            <p data-i18n="no_builds_yet">No builds in leaderboard yet. Run optimizations to see results here.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Builder Tab -->
-            <div id="builder" class="tab-content hidden">
-                <div class="bg-secondary rounded-xl border border-custom p-6">
-                    <h2 class="text-xl font-bold text-primary mb-6">
-                        <i class="fas fa-hammer mr-2"></i><span data-i18n="custom_build_creator">Custom Build Creator</span>
-                    </h2>
-                    
-                    <div class="text-center py-12 text-secondary">
-                        <i class="fas fa-hammer text-4xl mb-4 opacity-50"></i>
-                        <p data-i18n="builder_coming_soon">Custom builder interface coming soon...</p>
-                    </div>
-                </div>
-            </div>
-
             <!-- Settings Tab -->
             <div id="settings" class="tab-content hidden">
                 <div class="bg-secondary rounded-xl border border-custom p-6">
                     <h2 class="text-xl font-bold text-primary mb-6">
-                        <i class="fas fa-cog mr-2"></i><span data-i18n="settings">Settings</span>
+                        <i class="fas fa-cog mr-2" aria-hidden="true"></i><span data-i18n="settings">Settings</span>
                     </h2>
                     
                     <div class="space-y-6">
@@ -278,20 +256,6 @@
                         </div>
 
                         <div>
-                            <h3 class="text-lg font-semibold mb-3" data-i18n="optimization">Optimization</h3>
-                            <div class="space-y-3">
-                                <label class="block">
-                                    <span class="text-sm" data-i18n="max_parallel_workers">Max Parallel Workers</span>
-                                    <input type="number" id="maxWorkers" disabled min="1" max="16" value="4" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg mt-1">
-                                </label>
-                                <label class="block">
-                                    <span class="text-sm" data-i18n="cache_size">Cache Size (MB)</span>
-                                    <input type="number" id="cacheSize" disabled min="10" max="1000" value="100" class="w-full bg-tertiary border border-custom px-3 py-2 rounded-lg mt-1">
-                                </label>
-                            </div>
-                        </div>
-
-                        <div>
                             <h3 class="text-lg font-semibold mb-3" data-i18n="data_sources">Data Sources</h3>
                             <div class="space-y-2">
                                 <div class="flex items-center justify-between">
@@ -303,7 +267,7 @@
                                     <span id="lastUpdate" data-i18n="never">Never</span>
                                 </div>
                                 <button id="refreshData" class="bg-accent text-white px-4 py-2 rounded-lg hover:bg-opacity-80">
-                                    <i class="fas fa-sync mr-2"></i><span data-i18n="refresh_data">Refresh Data</span>
+                                    <i class="fas fa-sync mr-2" aria-hidden="true"></i><span data-i18n="refresh_data">Refresh Data</span>
                                 </button>
                             </div>
                         </div>
@@ -313,16 +277,12 @@
         </main>
     </div>
 
-    <!-- JavaScript Modules -->
+    <!-- Public demonstration modules -->
 
-    <script src="js/optimization-engine.js?v=1751510160"></script>
-    <script src="js/persistence.js?v=1751510160"></script>
-    <script src="js/translations.js?v=1751510160"></script>
-    <script src="js/api.js?v=1751510160"></script>
-    <script src="js/leaderboard.js?v=1751510160"></script>
-    <script src="js/build-manager.js?v=1751510160"></script>
-    <script src="js/ui.js?v=1751510160"></script>
-    <script src="js/optimization.js?v=1751510160"></script>
-    <script src="js/main.js?v=1751510160"></script>
+    <script src="js/translations.js?v=0.1.7"></script>
+    <script src="js/api.js?v=0.1.7"></script>
+    <script src="js/ui.js?v=0.1.7"></script>
+    <script src="js/optimization.js?v=0.1.7"></script>
+    <script src="js/main.js?v=0.1.7"></script>
 </body>
 </html>

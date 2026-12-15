@@ -148,6 +148,7 @@ class TranslationManager {
     async initialize() {
         let savedLanguage = 'en';
         try { savedLanguage = localStorage.getItem('warframe-language') || 'en'; } catch {}
+        await this.loadTranslations(this.fallbackLanguage);
         await this.setLanguage(savedLanguage);
         return this.currentLanguage;
     }

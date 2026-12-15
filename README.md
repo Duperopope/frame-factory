@@ -8,7 +8,7 @@ Le parcours principal est une démonstration de trois secondes avec progression 
 
 ## Utiliser le prototype
 
-Choisir un type de contenu, un niveau et une faction. « Lancer la démonstration » permet de voir la progression et de l’arrêter. « Exporter les paramètres » télécharge les choix en JSON, avec `calculatedResults: false`.
+Choisir un type de contenu, un niveau et une faction. « Lancer la démonstration » permet de voir la progression et de l’arrêter. « Exporter les paramètres » télécharge les choix en JSON, avec `calculatedResults: false`. Le bouton « Importer un fichier JSON » permet de reprendre ces choix. Un fichier invalide ou supérieur à 64 Kio est refusé avant modification des paramètres.
 
 Le Codex dépend de l’API externe. L’état affiché distingue chargement, réponse valide, cache et indisponibilité. Une requête de catalogue expire après 15 secondes. La démonstration et l’export des paramètres restent utilisables lorsque cette API échoue.
 
@@ -16,14 +16,17 @@ Les onglets sont accessibles au clavier avec les flèches, Début et Fin. Les co
 
 ## Lancer localement
 
-Avec Node.js 20 ou plus récent.
+Utiliser Node.js 22 et Python 3.12. La commande Python doit être accessible sous le nom `python`.
 
 ```sh
 npm ci
+npm run build
 npm start
 ```
 
-L’adresse locale est affichée par le serveur. Le site est statique et ne demande aucune compilation.
+Ouvrir http://127.0.0.1:8000. La construction récupère les feuilles de style et les polices existantes depuis npm et vérifie leur empreinte SHA-512. Elle génère le dossier `dist/`, réservé aux fichiers de sortie. Les tests et le serveur utilisent ce même dossier. Après modification des sources, relancer la construction.
+
+Pour héberger la démonstration, copier le contenu de `dist/` sur un hébergement HTTP ou HTTPS en conservant les sous-dossiers. Les styles et les polices sont inclus. Seul le catalogue a besoin du service externe. JavaScript est nécessaire. Le site ne contient ni gestion de compte, ni données d’utilisateurs, ni fichiers d’archives du dépôt.
 
 ## Vérifier la démonstration
 
@@ -32,9 +35,9 @@ npx playwright install chromium
 npm test
 ```
 
-Les tests démarrent un serveur local sur un port libre et interceptent toutes les requêtes externes. Le catalogue est fictif, les écritures réseau sont bloquées et vérifiées absentes. Le parcours couvre démarrage, arrêt, fin de démonstration, export JSON, panne API, changement de langue, navigation clavier et accessibilité à 375 et 1440 pixels. Les contrastes sont contrôlés avec Axe dans les thèmes clair et sombre. Pour conserver des captures, fournir `SCREENSHOT_DIR` avec un chemin hors du dépôt.
+Les tests démarrent un serveur local sur un port libre et interceptent toutes les requêtes externes. Le catalogue est fictif, les écritures réseau sont bloquées et vérifiées absentes. Le parcours couvre démarrage, arrêt, fin de démonstration, export et reprise JSON, refus d’un fichier invalide, recherche, panne API, changement de langue, navigation clavier et accessibilité à 320, 375 et 1440 pixels. Les contrastes sont contrôlés avec Axe dans les thèmes clair et sombre. Pour conserver des captures, fournir `SCREENSHOT_DIR` avec un chemin hors du dépôt.
 
-Ces contrôles ne valident ni les performances en jeu, ni les calculs du moteur expérimental, ni la disponibilité de WarframeStat. Les styles et icônes externes sont facultatifs pour le parcours testé.
+Ces contrôles ne valident ni les performances en jeu, ni les calculs du moteur expérimental, ni la disponibilité de WarframeStat. Les styles et les icônes sont servis en local pendant les tests.
 
 ## Organisation du code
 
@@ -46,8 +49,8 @@ Ces contrôles ne valident ni les performances en jeu, ni les calculs du moteur 
 - `locales/` contient les traductions.
 - `tests/browser.cjs` contient les contrôles du parcours.
 
-Les modules historiques de classement, de persistance et de construction ne constituent pas une preuve de fonctionnement d’un service partagé. La connexion Supabase n’est pas chargée par la démonstration publique.
+La construction exclut les modules historiques de classement, de persistance, de calcul et de construction de builds. Les données et modules de connexion associés restent hors du site.
 
 ## Licence
 
-Le code est distribué sous licence MIT, décrite dans [LICENSE](LICENSE). Ce projet indépendant n’est pas affilié à Digital Extremes.
+Le code est distribué sous licence MIT, décrite dans [LICENSE](LICENSE). Les licences de Tailwind CSS et Font Awesome Free sont incluses dans `dist/vendor/`. Ce projet indépendant n’est pas affilié à Digital Extremes.
