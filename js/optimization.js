@@ -1,5 +1,5 @@
 /**
- * Optimization Manager - Interface avec le vrai moteur d'optimisation et Supabase
+ * Demonstration controller and local parameter import/export
  */
 class OptimizationManager {
     constructor() {
@@ -22,7 +22,7 @@ class OptimizationManager {
         if (num < 1000000000) return (num / 1000000).toFixed(1) + 'M';
         if (num < 1000000000000) return (num / 1000000000).toFixed(1) + 'B';
         if (num < 1000000000000000) return (num / 1000000000000).toFixed(1) + 'T';
-        
+
         // Notation scientifique pour les très grands nombres
         const exponent = Math.floor(Math.log10(num));
         const mantissa = (num / Math.pow(10, exponent)).toFixed(2);
@@ -33,32 +33,8 @@ class OptimizationManager {
      * Génère une graine aléatoire
      */
     generateRandomSeed() {
-        return Math.random().toString(36).substring(2, 15) + 
+        return Math.random().toString(36).substring(2, 15) +
                Math.random().toString(36).substring(2, 15);
-    }
-
-    /**
-     * Calcule le nombre total de combinaisons
-     */
-    calculateTotalCombinations(items) {
-        if (!items || items.length === 0) return 0;
-
-        const warframes = items.filter(item => 
-            window.warframeAPI.filterByCategory([item], 'warframes').length > 0
-        ).length;
-        
-        const weapons = items.filter(item => 
-            ['Primary', 'Secondary', 'Melee'].includes(item.category) && 
-            !window.warframeAPI.isCosmetic(item)
-        ).length;
-        
-        const mods = items.filter(item => 
-            item.category === 'Mods' && !window.warframeAPI.isCosmetic(item)
-        ).length;
-        
-        // Calcul simplifié : Warframes × Armes³ × Mods⁸ (8 slots de mods)
-        const combinations = warframes * Math.pow(weapons, 3) * Math.pow(mods, 8);
-        return combinations;
     }
 
     /**
@@ -82,7 +58,7 @@ class OptimizationManager {
         const minutes = Math.floor((etaSeconds % 3600) / 60);
         const seconds = Math.floor(etaSeconds % 60);
 
-        etaDisplay.textContent = 
+        etaDisplay.textContent =
             `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
     }
 
@@ -104,9 +80,9 @@ class OptimizationManager {
         }
 
         if (progressBarEl && progressPercentEl) {
-            const progress = this.totalCombinations > 0 ? 
+            const progress = this.totalCombinations > 0 ?
                 (this.testedCombinations / this.totalCombinations) * 100 : 0;
-            
+
             progressBarEl.style.width = `${Math.min(progress, 100)}%`;
             progressPercentEl.textContent = `${Math.min(progress, 100).toFixed(2)}%`;
         }
@@ -120,12 +96,7 @@ class OptimizationManager {
     async startOptimization() {
         if (this.isOptimizing) { this.stopOptimization(true); return; }
 
-        // Récupérer les paramètres
-        const contentType = document.getElementById('contentType')?.value || 'general';
-        const enemyLevel = document.getElementById('enemyLevel')?.value || 150;
-        const targetFaction = document.getElementById('targetFaction')?.value || 'grineer';
-        const seed = document.getElementById('optimizationSeed')?.value || this.generateRandomSeed();
-
+        this.resetDemo();
         this.isOptimizing = true;
         this.optimizationStartTime = Date.now();
         this.testedCombinations = 0;
@@ -134,7 +105,7 @@ class OptimizationManager {
         const startButton = document.getElementById('startOptimization');
         if (startButton) {
             startButton.disabled = false;
-            startButton.innerHTML = '<i class="fas fa-pause mr-2"></i>' + 
+            startButton.innerHTML = '<i class="fas fa-pause mr-2"></i>' +
                 (window.translationManager ? window.translationManager.t('stop_demo', 'Stop demonstration') : 'Stop demonstration');
         }
 
@@ -163,9 +134,9 @@ class OptimizationManager {
         // Afficher une notification
         if (window.uiManager) {
             window.uiManager.showNotification(
-                window.translationManager ? 
-                    window.translationManager.t('optimization_started', 'Optimization started') : 
-                    'Optimization started',
+                window.translationManager ?
+                    window.translationManager.t('optimization_started', 'Demonstration started') :
+                    'Demonstration started',
                 'info'
             );
         }
@@ -176,7 +147,7 @@ class OptimizationManager {
      */
     stopOptimization(cancelled = false) {
         this.isOptimizing = false;
-        
+
         if (this.optimizationInterval) {
             clearInterval(this.optimizationInterval);
             this.optimizationInterval = null;
@@ -186,19 +157,21 @@ class OptimizationManager {
         const startButton = document.getElementById('startOptimization');
         if (startButton) {
             startButton.disabled = false;
-            startButton.innerHTML = '<i class="fas fa-play mr-2"></i>' + 
-                (window.translationManager ? window.translationManager.t('start_optimization', 'Start Optimization') : 'Start Optimization');
+            startButton.innerHTML = '<i class="fas fa-play mr-2"></i>' +
+                (window.translationManager ? window.translationManager.t('start_optimization', 'Run demonstration') : 'Run demonstration');
         }
 
         // Afficher les résultats
-        if (!cancelled) this.showOptimizationResults();
+        if (cancelled) this.resetDemo();
+        else this.showOptimizationResults();
+        this.updateOptimizationStats();
 
         // Notification
         if (window.uiManager) {
             window.uiManager.showNotification(
-                window.translationManager ? 
+                window.translationManager ?
                     window.translationManager.t(cancelled ? 'demo_stopped' : 'optimization_completed', cancelled ? 'Demonstration stopped' : 'Demonstration completed') :
-                    'Optimization completed',
+                    'Demonstration completed',
                 'success'
             );
         }
@@ -253,9 +226,9 @@ class OptimizationManager {
         // Notification
         if (window.uiManager) {
             window.uiManager.showNotification(
-                window.translationManager ? 
-                    window.translationManager.t('export_completed', 'Top 100 builds exported successfully!') : 
-                    'Top 100 builds exported successfully!',
+                window.translationManager ?
+                    window.translationManager.t('export_completed', 'Parameters exported') :
+                    'Parameters exported',
                 'success'
             );
         }
@@ -266,14 +239,110 @@ class OptimizationManager {
      */
     updateItems(items) {
         this.allItems = items;
+        this.resetDemo();
+    }
+
+    resetDemo() {
+        clearInterval(this.optimizationInterval);
+        this.optimizationInterval = null;
+        this.isOptimizing = false;
+        this.optimizationStartTime = 0;
         this.totalCombinations = 30;
+        this.testedCombinations = 0;
+        this.currentResults = [];
+        const t = window.translationManager?.t.bind(window.translationManager) || ((key, fallback) => fallback);
+        const button = document.getElementById('startOptimization');
+        if (button) {
+            button.disabled = false;
+            const label = document.createElement('span');
+            label.dataset.i18n = 'start_optimization';
+            label.textContent = t('start_optimization', 'Run demonstration');
+            button.replaceChildren(label);
+        }
+        const results = document.getElementById('optimizationResults');
+        if (results) {
+            const message = document.createElement('p');
+            message.dataset.i18n = 'click_start_optimization';
+            message.textContent = t('click_start_optimization', 'Run the demonstration to explore the interface.');
+            results.replaceChildren(message);
+        }
         this.updateOptimizationStats();
+    }
+
+    validateParameters(data) {
+        const exactKeys = (object, keys) => object !== null && typeof object === 'object' && !Array.isArray(object)
+            && Object.keys(object).length === keys.length && keys.every(key => Object.hasOwn(object, key));
+        if (!exactKeys(data, ['kind', 'calculatedResults', 'parameters'])
+            || data.kind !== 'frame-factory-demo-parameters' || data.calculatedResults !== false
+            || !exactKeys(data.parameters, ['contentType', 'enemyLevel', 'targetFaction', 'seed'])) {
+            throw new Error('Invalid parameter document');
+        }
+        const params = data.parameters;
+        if (!['steel-path', 'eso', 'arbitration', 'archon-hunt', 'general'].includes(params.contentType)
+            || !['grineer', 'corpus', 'infested', 'sentient', 'corrupted'].includes(params.targetFaction)
+            || !Number.isInteger(params.enemyLevel) || params.enemyLevel < 1 || params.enemyLevel > 9999
+            || typeof params.seed !== 'string' || params.seed.length > 256 || !params.seed.trim()
+            || /[\u0000-\u001f\u007f]/.test(params.seed)) {
+            throw new Error('Invalid parameter values');
+        }
+        return params;
+    }
+
+    async importSettingsFile(file) {
+        const attempt = this.importAttempt = (this.importAttempt || 0) + 1;
+        const status = document.getElementById('importStatus');
+        const setStatus = success => {
+            if (!status) return;
+            const key = success ? 'import_success' : 'import_error';
+            const fallback = success ? 'Parameters imported.' : 'Invalid parameter file. No settings were changed.';
+            status.dataset.i18n = key;
+            status.textContent = window.translationManager?.t(key, fallback) || fallback;
+        };
+        try {
+            if (!file || file.size < 1 || file.size > 65536) throw new Error('Invalid file size');
+            const parameters = this.validateParameters(JSON.parse(await file.text()));
+            if (attempt !== this.importAttempt) return false;
+            const controls = {
+                contentType: document.getElementById('contentType'),
+                enemyLevel: document.getElementById('enemyLevel'),
+                targetFaction: document.getElementById('targetFaction'),
+                seed: document.getElementById('optimizationSeed')
+            };
+            if (Object.values(controls).some(control => !control)
+                || ![...controls.contentType.options].some(option => option.value === parameters.contentType)
+                || ![...controls.targetFaction.options].some(option => option.value === parameters.targetFaction)) {
+                throw new Error('Controls unavailable');
+            }
+            // Every check precedes the first mutation of the parameter controls.
+            for (const [key, control] of Object.entries(controls)) control.value = String(parameters[key]);
+            this.resetDemo();
+            controls.enemyLevel.dispatchEvent(new Event('input', { bubbles: true }));
+            setStatus(true);
+            return true;
+        } catch {
+            if (attempt === this.importAttempt) setStatus(false);
+            return false;
+        }
     }
 
     /**
      * Initialise les event listeners
      */
     setupEventListeners() {
+        document.addEventListener('languageChanged', () => this.resetDemo());
+        const importButton = document.getElementById('importSettings');
+        const fileInput = document.getElementById('settingsFile');
+        if (importButton && fileInput) {
+            importButton.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', async () => {
+                const file = fileInput.files?.[0];
+                if (!file) return;
+                await this.importSettingsFile(file);
+                fileInput.value = '';
+                importButton.focus();
+            });
+        }
+
         // Bouton de démarrage d'optimisation
         const startButton = document.getElementById('startOptimization');
         if (startButton) {
@@ -303,7 +372,7 @@ class OptimizationManager {
             enemyLevelSlider.addEventListener('input', (e) => {
                 const display = document.getElementById('enemyLevelDisplay');
                 if (display) {
-                    const levelText = window.translationManager ? 
+                    const levelText = window.translationManager ?
                         window.translationManager.t('level', 'Level') : 'Level';
                     display.textContent = `${levelText}: ${e.target.value}`;
                 }
@@ -316,7 +385,8 @@ class OptimizationManager {
      */
     initialize() {
         this.setupEventListeners();
-        
+        this.resetDemo();
+
         // Générer une graine initiale
         const seedInput = document.getElementById('optimizationSeed');
         if (seedInput && !seedInput.value) {
